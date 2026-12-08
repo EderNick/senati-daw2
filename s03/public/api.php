@@ -14,7 +14,11 @@ function responder($codigo, $datos)
 
 $accion = $_GET['accion'] ?? '';
 
-// LOGIN :
+/**
+ * ******************************************
+ * *        ENDPOINTS DE SESION             *
+ * ******************************************
+ */
 if ($accion === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $nombre = $_POST["usuario"] ?? '';  // $nombre= 'admin'
     $clave = $_POST["clave"] ?? '';     // $clave = 'Admin#2026'
@@ -38,7 +42,12 @@ if ($accion === 'logout' && $_SERVER['REQUEST_METHOD'] === 'GET') {
     responder(200, ['msje' => "Sesion destruida"]);
 }
 
-// Paso 1: el navegador solicita datos y PHP devuelve JSON.
+
+/**
+ * *********************************************
+ * *        ENDPOINTS DE PRODUCTOS             *
+ * *********************************************
+ */
 if ($accion === 'productos' && $_SERVER['REQUEST_METHOD'] === 'GET') {
 
     if (!isset($_SESSION['usuario'])) {
@@ -55,6 +64,32 @@ if ($accion === 'productos' && $_SERVER['REQUEST_METHOD'] === 'GET') {
     } catch (Exception $e) {
         responder(401, ['error' => $e->getMessage()]);
     }
+}
+
+if ($accion === 'guardar_producto' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!isset($_SESSION['usuario'])) responder(401, ['error' => "Sesión no iniciada."]);
+    $arrProducto = [
+        "codigo" => $_POST["codigo"] ?? '',
+        "nombre" => $_POST["nombre"] ?? '',
+        "precio" => $_POST["precio"] ?? '',
+        "stock" => $_POST["stock"] ?? '',
+    ];
+    try {
+        $conex = conectar();
+        $sql = "INSERT INTO productos(codigo, nombre, precio, stock) VALUES (:codigo, :nombre, :precio, :stock)";
+        $stm = $conex->prepare($sql);
+        $stm->execute($arrProducto);
+
+        responder(200, ['msje' => "Registro exitoso."]);
+    } catch (Exception $e) {
+        responder(401, ['error' => $e->getMessage()]);
+    }
+}
+
+if ($accion === 'editar_producto' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+}
+
+if ($accion === 'eliminar_producto' && $_SERVER['REQUEST_METHOD'] === 'GET') {
 }
 
 responder(404, ['error' => 'ruta_no_encontrada']);
