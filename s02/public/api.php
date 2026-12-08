@@ -43,6 +43,11 @@ if ($accion === 'logout' && $_SERVER['REQUEST_METHOD'] === 'GET') {
 
 // Paso 1: el navegador solicita datos y PHP devuelve JSON.
 if ($accion === 'productos' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+
+    if (!isset($_SESSION['usuario'])) {
+        responder(401, ['error' => "Sesión no iniciada."]);
+    }
+
     responder(200, ['productos' => $productos]);
 }
 
